@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b5d">
+<title>Air Compressor Pump Up Test</title>
+<style>
+:root{--navy:#123b5d;--blue:#1769aa;--bg:#f3f6f9;--line:#d9e1e8;--muted:#617181;--green:#137a48;--red:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#17212b;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.5}
+header{background:linear-gradient(120deg,#123b5d,#1769aa);color:white;padding:22px 16px}
+header .wrap,main{max-width:920px;margin:auto}
+h1{font-size:clamp(1.25rem,4vw,1.8rem);margin:0 0 5px}
+header p{margin:0;color:#e4eef7;font-size:.92rem}
+main{padding:16px 12px 42px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 2px 8px #102a4308}
+h2{font-size:1.08rem;color:var(--navy);margin:0 0 12px}
+h3{font-size:.98rem;margin:0;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{min-width:0}
+label{display:block;font-size:.86rem;font-weight:650;margin:0 0 5px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid #bdc9d4;border-radius:9px;padding:10px 11px;font:inherit;font-size:16px;background:white;color:#17212b}
+input:focus,select:focus,textarea:focus{outline:2px solid #8bc4f3;border-color:var(--blue)}
+small,.hint{color:var(--muted);font-size:.8rem}
+.pipe{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fbfcfd}
+.pipe-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pipe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pipe-result{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:.9rem}
+button{border:0;border-radius:10px;padding:11px 14px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button:active{transform:translateY(1px)}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e9f1f8;color:var(--navy)}
+.danger{background:#fff0ef;color:var(--red);padding:7px 10px;min-height:36px;font-size:.85rem}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.summary{background:#eff8f2;border:1px solid #b8dfc7;border-radius:12px;padding:14px}
+.big{font-size:1.8rem;font-weight:800;color:var(--green);line-height:1.2}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.metric{background:white;border:1px solid var(--line);border-radius:10px;padding:12px}
+.metric strong{display:block;font-size:1.35rem;color:var(--navy);overflow-wrap:anywhere}
+.note{background:#fff8e8;border:1px solid #f0d79b;padding:12px;border-radius:10px;font-size:.87rem}
+.error{color:var(--red);font-weight:650;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:8px 12px 24px}
+@media(max-width:560px){main{padding:12px 9px 30px}.card{padding:13px}.grid{grid-template-columns:1fr}.pipe-grid{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.actions button{flex:1 1 100%}.big{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Air Compressor Pump Up Test</h1>
+<p>แบบฟอร์มคำนวณ FAD และ Specific Power • รองรับมือถือและ GitHub Pages</p>
+</div></header>
+<main>
+<section class="card">
+<h2>1. ข้อมูลเครื่องอัดอากาศ</h2>
+<div class="grid">
+<div class="field"><label for="machine">รหัส / ชื่อเครื่อง</label><input id="machine" placeholder="เช่น AC-01"></div>
+<div class="field"><label for="brand">ยี่ห้อ / รุ่น</label><input id="brand" placeholder="Brand / Model"></div>
+<div class="field"><label for="date">วันที่ทดสอบ</label><input id="date" type="date"></div>
+<div class="field"><label for="operator">ผู้ตรวจวัด</label><input id="operator" placeholder="ชื่อผู้ตรวจวัด"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>2. ปริมาตรถังพักลม</h2>
+<div class="field"><label for="tank">ปริมาตรถังพักลม (m³)</label><input id="tank" type="number" min="0" step="any" value="2"></div>
+<p class="hint">รวมปริมาตรถังพักลมในขอบเขตทดสอบทุกใบที่เชื่อมต่อถึงกันและมีแรงดันเปลี่ยนแปลงร่วมกัน หากมีหลายถังให้รวมปริมาตรทั้งหมด</p>
+</section>
+
+<section class="card">
+<h2>3. ท่อเชื่อมต่อในขอบเขตทดสอบ</h2>
+<p class="hint">เพิ่มท่อได้ไม่จำกัดจำนวน รองรับทั้งท่อขนาดเดียวหลายช่วง และท่อหลายขนาด ระบบคำนวณ ID และปริมาตรแยกแต่ละช่วงให้อัตโนมัติ</p>
+<div id="pipes"></div>
+<div class="actions"><button class="secondary" id="addPipe" type="button">＋ เพิ่มช่วงท่อ</button></div>
+<p class="hint">ขอบเขตนี้นับเฉพาะท่อจากทางออกเครื่องอัดอากาศถึงถังพักลม รวมท่อที่อยู่ในวงจรทดสอบเท่านั้น ไม่รวมท่อเมนจ่ายลมหลังถัง</p>
+</section>
+
+<section class="card">
+<h2>4. ข้อมูลการทดสอบ</h2>
+<div class="grid">
+<div class="field"><label for="p1">แรงดันเริ่มต้น P₁ (bar(g))</label><input id="p1" type="number" step="any" value="4"></div>
+<div class="field"><label for="p2">แรงดันสุดท้าย P₂ (bar(g))</label><input id="p2" type="number" step="any" value="7"></div>
+<div class="field"><label for="time">เวลา Pump Up (วินาที)</label><input id="time" type="number" min="0" step="any" value="55"></div>
+<div class="field"><label for="power">กำลังไฟฟ้าจริง (kW)</label><input id="power" type="number" min="0" step="any" value="55"></div>
+<div class="field"><label for="rated">Rated FAD ตาม Nameplate (m³/min)</label><input id="rated" type="number" min="0" step="any" value="10"></div>
+<div class="field"><label for="patm">ความดันบรรยากาศ (bar abs)</label><input id="patm" type="number" min="0" step="any" value="1.01325"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>5. อุณหภูมิ (กรณีต้องการชดเชย)</h2>
+<div class="grid">
+<div class="field"><label for="tref">อุณหภูมิอากาศอ้างอิง (°C)</label><input id="tref" type="number" step="any" value="25"></div>
+<div class="field"><label for="ttank">อุณหภูมิอากาศในถัง (°C)</label><input id="ttank" type="number" step="any" value="25"></div>
+</div>
+<p class="hint">ใช้ตัวคูณ Tอ้างอิง/Tในถัง (หน่วย Kelvin) เป็นการประมาณ หากไม่ทราบอุณหภูมิให้ใช้ค่าเท่ากันและระบุข้อจำกัดในหมายเหตุ</p>
+</section>
+
+<section class="card">
+<h2>6. ผลการคำนวณ</h2>
+<div class="summary">
+<div class="hint">ปริมาตรรวมในขอบเขตทดสอบ</div>
+<div class="big" id="totalVolume">— m³</div>
+<div class="hint" id="volumeDetail">ถังพักลม + ปริมาตรท่อทุกช่วง</div>
+</div>
+<div class="metrics">
+<div class="metric"><span class="hint">Estimated FAD</span><strong id="fad">—</strong><small>m³/min</small></div>
+<div class="metric"><span class="hint">Performance เทียบ Rated FAD</span><strong id="performance">—</strong><small>%</small></div>
+<div class="metric"><span class="hint">Specific Power</span><strong id="specific">—</strong><small>kW/(m³/min)</small></div>
+<div class="metric"><span class="hint">FAD ต่อชั่วโมง</span><strong id="fadh">—</strong><small>m³/h</small></div>
+</div>
+<div id="error" class="error" role="alert"></div>
+<div class="actions">
+<button class="primary" id="copy" type="button">คัดลอกรายงานผล</button>
+<button class="secondary" id="csv" type="button">ดาวน์โหลด CSV</button>
+<button class="secondary" id="print" type="button">พิมพ์ / บันทึก PDF</button>
+</div>
+</section>
+
+<section class="card">
+<h2>7. หมายเหตุ</h2>
+<textarea id="notes" rows="3" placeholder="บันทึกสภาพการทดสอบ การรั่วไหล การทำงานของวาล์ว หรือข้อสังเกต"></textarea>
+</section>
+
+<section class="note">
+<strong>ข้อควรระวังและสมมติฐาน</strong>
+<ul>
+<li>สูตรเป็นการประมาณ FAD ภายใต้สมมติฐานว่าไม่มีการใช้ลม/รั่วไหลระหว่างทดสอบ และพิจารณาการเปลี่ยนแปลงอุณหภูมิตามค่าที่กรอก</li>
+<li>ต้องปิดวาล์วแยกระบบจ่ายลมหลังถัง และตรวจสอบว่า Check Valve ไม่ได้แยกปริมาตรบางส่วนออกจากวงจรทดสอบ</li>
+<li>ใช้กำลังไฟฟ้าจริงจาก Power Meter ไม่ใช่กำลังมอเตอร์ตาม Nameplate</li>
+<li>ตารางท่อเป็น Carbon Steel Schedule 40 อ้างอิงขนาด NPS; ต้องตรวจสอบวัสดุและ Schedule ของท่อจริง หากต่างกันให้เลือก “กำหนด ID เอง”</li>
+<li>การทดสอบนี้ไม่ใช่การทดสอบตาม ISO 1217 โดยตรง และ Performance เป็นอัตราส่วน FAD ที่วัดได้เทียบกับ Rated FAD</li>
+</ul>
+</section>
+</main>
+<footer>Standalone web app • ไม่ส่งข้อมูลออกอินเทอร์เน็ต • ใช้งานได้บนมือถือ</footer>
+
+<script>
+const pipeTable = {
+"0.5":{name:'1/2 in',od:21.3,wall:2.77,id:15.76},
+"0.75":{name:'3/4 in',od:26.7,wall:2.87,id:20.96},
+"1":{name:'1 in',od:33.4,wall:3.38,id:26.64},
+"1.25":{name:'1-1/4 in',od:42.2,wall:3.56,id:35.08},
+"1.5":{name:'1-1/2 in',od:48.3,wall:3.68,id:40.94},
+"2":{name:'2 in',od:60.3,wall:3.91,id:52.48},
+"2.5":{name:'2-1/2 in',od:73.0,wall:5.16,id:62.68},
+"3":{name:'3 in',od:88.9,wall:5.49,id:77.92},
+"4":{name:'4 in',od:114.3,wall:6.02,id:102.26},
+"5":{name:'5 in',od:141.3,wall:6.55,id:128.20},
+"6":{name:'6 in',od:168.3,wall:7.11,id:154.08}
+};
+const $ = id => document.getElementById(id);
+const num = id => Number($(id).value);
+const fmt = (v,d=4) => Number.isFinite(v)?v.toFixed(d):'—';
+let pipeCount=0;
+function addPipe(size='2',length='3'){
+  pipeCount++;
+  const id=pipeCount, div=document.createElement('div');
+  div.className='pipe'; div.dataset.pipeId=id;
+  const opts=Object.entries(pipeTable).map(([k,v])=>`<option value="${k}" ${k===size?'selected':''}>${v.name}</option>`).join('');
+  div.innerHTML=`
+    <div class="pipe-head"><h3>ช่วงท่อ ${id}</h3><button class="danger remove" type="button">ลบช่วงนี้</button></div>
+    <div class="pipe-grid">
+      <div class="field"><label>ประเภท / ขนาดท่อ</label><select class="size">${opts}<option value="custom">กำหนด ID เอง</option></select></div>
+      <div class="field"><label>ความยาวท่อ (m)</label><input class="length" type="number" min="0" step="any" value="${length}"></div>
+      <div class="field"><label>OD (mm) — ข้อมูลอ้างอิง</label><input class="od" readonly></div>
+      <div class="field"><label>ความหนาผนัง (mm)</label><input class="wall" readonly></div>
+      <div class="field"><label>ID (mm) ใช้คำนวณ</label><input class="inner" type="number" min="0" step="any"></div>
+      <div class="field"><label>ปริมาตรช่วงท่อ (m³)</label><input class="volume" readonly></div>
+    </div>
+    <div class="hint custom-hint">เลือกขนาดมาตรฐาน หรือเลือก “กำหนด ID เอง” เพื่อกรอกเส้นผ่านศูนย์กลางภายในจริง</div>`;
+  $('pipes').appendChild(div);
+  const select=div.querySelector('.size');
+  select.addEventListener('change',()=>updatePipe(div));
+  div.querySelector('.length').addEventListener('input',calculate);
+  div.querySelector('.inner').addEventListener('input',calculate);
+  div.querySelector('.remove').addEventListener('click',()=>{div.remove();renumber();calculate();});
+  updatePipe(div);
+}
+function updatePipe(div){
+  const key=div.querySelector('.size').value, item=pipeTable[key];
+  const od=div.querySelector('.od'), wall=div.querySelector('.wall'), inner=div.querySelector('.inner');
+  if(item){od.value=item.od;wall.value=item.wall;inner.value=item.id;inner.readOnly=true;div.querySelector('.custom-hint').textContent='ค่า ID คำนวณจากตาราง Carbon Steel Schedule 40';}
+  else{od.value='—';wall.value='—';inner.readOnly=false;inner.value='';div.querySelector('.custom-hint').textContent='กรอกค่าเส้นผ่านศูนย์กลางภายใน (ID) ตามขนาดท่อจริง หน่วย mm';}
+  calculate();
+}
+function renumber(){[...$('pipes').children].forEach((el,i)=>el.querySelector('h3').textContent=`ช่วงท่อ ${i+1}`);}
+function getPipeData(){
+ return [...$('pipes').children].map((el,i)=>{
+  const sel=el.querySelector('.size'), key=sel.value, item=pipeTable[key];
+  const length=Number(el.querySelector('.length').value), inner=Number(el.querySelector('.inner').value);
+  const volume=Math.PI/4*(inner/1000)**2*length;
+  return {segment:i+1,size:item?item.name:'กำหนดเอง',od:item?item.od:'',wall:item?item.wall:'',id:inner,length,volume};
+ });
+}
+function calculate(){
+ const pipes=getPipeData(), pipeVol=pipes.reduce((s,p)=>s+(Number.isFinite(p.volume)?p.volume:0),0);
+ const tank=num('tank'), total=tank+pipeVol;
+ $('totalVolume').textContent=fmt(total,5)+' m³';
+ $('volumeDetail').textContent=`ถัง ${fmt(tank,4)} m³ + ท่อ ${fmt(pipeVol,5)} m³ (${pipes.length} ช่วง)`;
+ const p1=num('p1'),p2=num('p2'),sec=num('time'),kw=num('power'),rated=num('rated'),patm=num('patm');
+ const tref=num('tref')+273.15, ttank=num('ttank')+273.15;
+ const valid=[tank,p1,p2,sec,kw,rated,patm,tref,ttank,...pipes.flatMap(p=>[p.length,p.id])].every(Number.isFinite)
+ && tank>0 && p2>p1 && sec>0 && kw>0 && rated>0 && patm>0 && tref>0 && ttank>0
+ && pipes.every(p=>p.length>=0&&p.id>0);
+ const error=[];
+ if(!(tank>0))error.push('ปริมาตรถังต้องมากกว่า 0');
+ if(!(p2>p1))error.push('แรงดันสุดท้ายต้องมากกว่าแรงดันเริ่มต้น');
+ if(!(sec>0&&kw>0&&rated>0&&patm>0))error.push('เวลา กำลังไฟฟ้า Rated FAD และความดันบรรยากาศต้องมากกว่า 0');
+ if(pipes.some(p=>!(p.length>=0&&p.id>0)))error.push('กรุณาตรวจสอบความยาวและ ID ของท่อทุกช่วง');
+ $('error').textContent=error.join(' • ');
+ if(!valid){['fad','performance','specific','fadh'].forEach(id=>$(id).textContent='—');return null;}
+ // Gauge pressure difference is used; Patm is absolute atmospheric pressure.
+ const fad=total*(p2-p1)/(patm*(sec/60))*(tref/ttank);
+ const performance=fad/rated*100, specific=kw/fad, fadh=fad*60;
+ $('fad').textContent=fmt(fad,3);$('performance').textContent=fmt(performance,2);
+ $('specific').textContent=fmt(specific,3);$('fadh').textContent=fmt(fadh,1);
+ return {pipes,tank,pipeVol,total,fad,performance,specific,fadh};
+}
+function reportText(r){
+ const lines=[
+ 'AIR COMPRESSOR PUMP UP TEST',
+ 'ขอบเขต: เครื่องอัดอากาศ + ท่อเชื่อมต่อถึงถังพักลม + ถังพักลม (ไม่รวมท่อเมนจ่ายลม)',
+ `วันที่: ${$('date').value}`,`เครื่อง: ${$('machine').value}`,`ยี่ห้อ/รุ่น: ${$('brand').value}`,
+ `ผู้ตรวจวัด: ${$('operator').value}`,`ปริมาตรถังพักลม: ${r.tank} m³`,'รายละเอียดท่อ:'
+ ];
+ r.pipes.forEach(p=>lines.push(`ช่วง ${p.segment}: ${p.size}, OD ${p.od||'-'} mm, Wall ${p.wall||'-'} mm, ID ${p.id} mm, Length ${p.length} m, Volume ${fmt(p.volume,6)} m³`));
+ lines.push(`ปริมาตรท่อรวม: ${fmt(r.pipeVol,6)} m³`,`ปริมาตรรวม: ${fmt(r.total,6)} m³`,
+ `P1: ${$('p1').value} bar(g)`,`P2: ${$('p2').value} bar(g)`,`เวลา: ${$('time').value} s`,
+ `กำลังไฟฟ้า: ${$('power').value} kW`,`Rated FAD: ${$('rated').value} m³/min`,
+ `FAD: ${fmt(r.fad,3)} m³/min`,`Performance: ${fmt(r.performance,2)}%`,
+ `Specific Power: ${fmt(r.specific,3)} kW/(m³/min)`,`หมายเหตุ: ${$('notes').value}`);
+ return lines.join('\n');
+}
+$('addPipe').addEventListener('click',()=>addPipe('2','0'));
+$('copy').addEventListener('click',async()=>{
+ const r=calculate();if(!r)return;
+ try{await navigator.clipboard.writeText(reportText(r));$('copy').textContent='คัดลอกแล้ว';setTimeout(()=>$('copy').textContent='คัดลอกรายงานผล',1800);}
+ catch(e){alert('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาใช้เมนูเลือกและคัดลอกข้อความจากรายงาน');}
+});
+$('csv').addEventListener('click',()=>{
+ const r=calculate();if(!r)return;
+ const rows=[['รายการ','ค่า','หน่วย'],['เครื่อง',$('machine').value,''],['วันที่',$('date').value,''],['ปริมาตรถัง',r.tank,'m3']];
+ r.pipes.forEach(p=>rows.push([`ท่อช่วง ${p.segment} (${p.size})`,p.length,'m'],[`ID ท่อช่วง ${p.segment}`,p.id,'mm'],[`ปริมาตรท่อช่วง ${p.segment}`,p.volume,'m3']));
+ rows.push(['ปริมาตรรวม',r.total,'m3'],['FAD',r.fad,'m3/min'],['Performance',r.performance,'%'],['Specific Power',r.specific,'kW/(m3/min)']);
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='pump-up-test-result.csv';a.click();URL.revokeObjectURL(url);
+});
+$('print').addEventListener('click',()=>window.print());
+['tank','p1','p2','time','power','rated','patm','tref','ttank'].forEach(id=>$(id).addEventListener('input',calculate));
+$('date').value=new Date().toISOString().slice(0,10);
+addPipe('2','3');addPipe('3','0');
+calculate();
+</script>
+</body>
+</html>
